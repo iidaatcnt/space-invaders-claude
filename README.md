@@ -1,100 +1,36 @@
-# Space Invaders Enhanced
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-A modern take on the classic Space Invaders arcade game, built with HTML5 Canvas and vanilla JavaScript.
+## Getting Started
 
-## クレジット / Credits
-
-このプログラムは、**Nao@あなたの夢を叶えるFP**さんが作成したオリジナルのインベーダーゲームをベースに改良・拡張したものです。
-
-素晴らしい基盤となるゲームを作成していただいたNaoさんに心より感謝申し上げます。オリジナルの完成度の高いコードとゲームデザインがあったからこそ、これらの拡張機能を追加することができました。
-
-### 開発経緯
-
-Naoさんが作成されたHTML5 Canvasベースのインベーダーゲームに以下の機能を追加しました：
-- パーティクル爆発エフェクト
-- パワーアップシステム（3種類）
-- コンボシステム
-- モバイル対応
-- Vercelデプロイ設定
-
-## フィードバック / Feedback
-
-このゲームに関するご意見、ご要望、不具合報告などは、改良版の開発者である私（iidaatcnt）までお願いいたします。オリジナル作者のNaoさんではなく、私にご連絡ください。
-
-- GitHub Issues: https://github.com/iidaatcnt/space-invaders-enhanced/issues
-- 改良版開発者: iidaatcnt
-
-## Features
-
-- Classic Space Invaders gameplay
-- Responsive design with high-DPI support
-- Special attack system (Shift key - once per game)
-- UFO bonus targets
-- Progressive difficulty levels
-- High score tracking
-- Sound effects using Web Audio API
-
-## Controls
-
-- **Arrow Keys / A,D**: Move left/right
-- **Space**: Fire
-- **Shift**: Special attack (7-shot spread, once per game)
-- **P**: Pause/Resume
-- **R**: Restart game
-
-## Development
+First, run the development server:
 
 ```bash
-# Install dependencies
-npm install
-
-# Run locally
 npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-Open http://localhost:3000 in your browser.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Deployment
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project is configured for easy deployment on Vercel:
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-```bash
-# Install Vercel CLI
-npm i -g vercel
+## Learn More
 
-# Deploy
-vercel
-```
+To learn more about Next.js, take a look at the following resources:
 
-## Game Mechanics
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- **Scoring**: 
-  - Bottom row invaders: 10 points
-  - Middle rows: 20 points  
-  - Top rows: 30 points
-  - UFO: 50/100/150/300 points (random)
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-- **Lives**: 3 lives per game
-- **Shields**: 3 shields with 2 hit points each cell
-- **Difficulty**: Speed increases with each level
+## Deploy on Vercel
 
-## Browser Compatibility
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Works on all modern browsers that support:
-- HTML5 Canvas
-- Web Audio API
-- ES6 JavaScript
-
-## Recent Updates
-
-- 🎮 Enhanced gameplay with boss battles every 5 levels
-- 💥 Particle explosion effects and power-up systems  
-- 📱 Mobile-friendly touch controls
-- 🏆 Achievement system with persistent tracking
-- 🎵 Improved audio effects and background music
-- 🛡️ Redesigned shield system with realistic physics
-- ⚖️ Balanced gameplay for casual players (reduced enemy count, more lives)
-
-## License
-
-MIT
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

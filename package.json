@@ -1,22 +1,24 @@
 {
-  "name": "space-invaders-enhanced",
-  "version": "1.0.0",
-  "description": "Enhanced Space Invaders game built with HTML5 Canvas",
-  "main": "index.html",
+  "name": "space-invaders-claude",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "dev": "npx serve .",
-    "build": "echo 'No build required for static HTML'"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
   },
-  "keywords": [
-    "game",
-    "space-invaders",
-    "html5",
-    "canvas",
-    "javascript"
-  ],
-  "author": "",
-  "license": "MIT",
+  "dependencies": {
+    "next": "16.2.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
   "devDependencies": {
-    "serve": "^14.2.0"
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.1",
+    "typescript": "^5"
   }
 }

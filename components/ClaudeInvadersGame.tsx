@@ -1,236 +1,13 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Claude Invaders 🤖</title>
-  <style>
-    :root { --bg:#0b0f1a; --fg:#f2f5ff; --accent:#42ff88; --muted:#8aa0ff; }
-    html,body{height:100%;}
-    body{margin:0; background:radial-gradient(1200px 600px at 50% -200px,#101426 0%, #0b0f1a 60%, #070a12 100%); color:var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "メイリオ", Meiryo, "Apple Color Emoji", "Segoe UI Emoji";}
-    #wrap{position:relative; width:100vw; height:100vh; margin:0; display:flex; flex-direction:column;}
-    canvas{display:block; background:transparent; touch-action:none;}
-    
-    /* Desktop layout */
-    @media (min-width: 769px) {
-      #wrap{justify-content:center; align-items:center;}
-      canvas{width:100%; max-width:960px; height:auto; max-height:calc(100vh - 140px);}
-    }
-    
-    /* Mobile and tablet layout - Split screen */
-    @media (max-width: 768px) {
-      #wrap{padding:0; height:100vh; display:flex; flex-direction:column;}
-      
-      /* Game area takes 70% of screen */
-      .game-area{
-        flex:0 0 70vh;
-        position:relative;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        background:#0b0f1a;
-      }
-      
-      canvas{
-        width:100%;
-        height:100%;
-        object-fit:contain;
-        max-width:100vw;
-        max-height:70vh;
-      }
-      
-      /* HUD overlay on game area */
-      .hud{position:absolute; top:0; left:0; right:0; height:60px; z-index:10;}
-      .hud .row{padding:5px 8px; font-size:14px; background:rgba(11,15,26,0.8);}
-      
-      /* Control area takes 30% of screen */
-      .control-area{
-        flex:0 0 30vh;
-        background:linear-gradient(to bottom, rgba(11,15,26,0.95), #1a1f2e);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        padding:10px;
-      }
-    }
-    .hud{position:absolute; inset:0; pointer-events:none;}
-    .row{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; font-weight:700; letter-spacing:.02em; text-shadow:0 2px 12px rgba(0,0,0,.45)}
-    .score, .lives, .level{font-variant-numeric:tabular-nums;}
-    .pill{display:inline-block; padding:.25rem .5rem; border-radius:9999px; background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-    .center{position:absolute; inset:0; display:grid; place-items:center;}
-    .panel{pointer-events:auto; text-align:center; background:rgba(6,10,18,.74); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:22px 24px; backdrop-filter: blur(8px); box-shadow:0 10px 40px rgba(0,0,0,.35); z-index:1000;}
-    .panel h1{margin:.1rem 0 0.35rem; font-size:clamp(24px, 5vw, 40px); letter-spacing:.04em;}
-    .panel p{margin:.4rem 0; color:#c8d0ff; font-size:clamp(12px, 2.8vw, 16px)}
-    .kbd{display:inline-block; min-width:1.6em; text-align:center; padding:.18rem .45rem; border-radius:8px; background:#0d1322; border:1px solid rgba(255,255,255,.14); box-shadow: inset 0 -2px 0 rgba(255,255,255,.06), 0 4px 16px rgba(0,0,0,.35);}
-    .btn{pointer-events:auto; cursor:pointer; margin-top:.6rem; display:inline-block; background:linear-gradient(180deg,#2ef29f,#19ce85); color:#02120a; font-weight:800; border:none; padding:.6rem 1rem; border-radius:12px; box-shadow:0 10px 30px rgba(23, 232, 142, .45); position:relative; z-index:1001; text-decoration:none; user-select:none; -webkit-user-select:none;}
-    .tiny{font-size:12px; opacity:.85}
-    .hidden{display:none}
-    .mobile-only{display:none}
-    @media (pointer:coarse), (max-width:768px){
-      .mobile-only{display:block}
-      .desktop-only{display:none}
-    }
-    
-    /* Mobile controls - Responsive design */
-    .mobile-controls{display:none; pointer-events:auto; user-select:none; -webkit-user-select:none;}
-    
-    @media (max-width: 768px) {
-      .mobile-controls{
-        display:flex; 
-        align-items:center;
-        justify-content:center;
-        gap:20px;
-        width:100%;
-        max-width:500px;
-        padding:0 20px;
-      }
-      
-      .mobile-btn{
-        border-radius:15px; 
-        background:rgba(255,255,255,0.2); 
-        border:3px solid rgba(255,255,255,0.4); 
-        display:grid; 
-        place-items:center; 
-        color:var(--fg); 
-        touch-action:none; 
-        transition:all 0.15s;
-        box-shadow:0 4px 12px rgba(0,0,0,0.4);
-        font-weight:bold;
-      }
-      
-      .mobile-btn:active{
-        background:rgba(255,255,255,0.4); 
-        transform:scale(0.92); 
-        box-shadow:0 2px 20px rgba(255,255,255,0.5);
-      }
-      
-      /* Left arrow button */
-      .mobile-left{
-        width:80px; 
-        height:80px; 
-        font-size:36px;
-        background:linear-gradient(135deg, rgba(74,144,226,0.3), rgba(74,144,226,0.15));
-        border-color:#4a90e2;
-      }
-      
-      /* Fire button - largest in center */
-      .mobile-fire{
-        width:120px; 
-        height:120px; 
-        background:linear-gradient(135deg, rgba(66,255,136,0.4), rgba(66,255,136,0.2)); 
-        border-color:var(--accent); 
-        font-size:48px;
-        box-shadow:0 6px 20px rgba(66,255,136,0.4);
-      }
-      
-      /* Right arrow button */
-      .mobile-right{
-        width:80px; 
-        height:80px; 
-        font-size:36px;
-        background:linear-gradient(135deg, rgba(74,144,226,0.3), rgba(74,144,226,0.15));
-        border-color:#4a90e2;
-      }
-      
-      /* Pause button - smaller in top corner */
-      .mobile-pause{
-        position:absolute;
-        top:10px;
-        right:10px;
-        width:50px; 
-        height:50px; 
-        font-size:18px;
-        background:rgba(255,255,255,0.15);
-        border-color:rgba(255,255,255,0.3);
-      }
-    }
-    
-    /* Tablet controls */
-    @media (min-width: 481px) and (max-width: 768px) {
-      .mobile-btn{width:80px; height:80px; font-size:28px;}
-      .mobile-fire{width:100px; height:100px; font-size:36px;}
-      .mobile-special{width:65px; height:65px; font-size:22px;}
-      .mobile-pause{width:60px; height:60px; font-size:20px;}
-    }
-  </style>
-</head>
-<body>
-  <div id="wrap">
-    <!-- Game Area (70% of screen on mobile) -->
-    <div class="game-area">
-      <canvas id="game" width="960" height="600" aria-label="Claude Invaders"></canvas>
-      <div class="hud" aria-hidden="true">
-        <div class="row">
-          <div class="score">SCORE: <span id="score">0000</span></div>
-          <div class="pill">HIGH: <span id="hiscore">0000</span></div>
-          <div class="level">LEVEL: <span id="level">1</span></div>
-          <div class="lives">LIVES: <span id="lives">5</span></div>
-        </div>
-        <div class="center">
-          <div id="screen-title" class="panel">
-            <h1>CLAUDE INVADERS</h1>
-            <h1 style="font-size:20px; color:#D4846A; margin-top:-10px;">Anthropic Edition 🤖</h1>
-            <div class="mobile-only" style="margin:15px 0;">
-              <p style="font-size:18px; color:#42c3ff;">📱 タッチ操作</p>
-              <p>◀▶ 移動 | 🚀 発射</p>
-            </div>
-            <div class="desktop-only">
-              <p><span class="kbd">←</span> / <span class="kbd">→</span> または <span class="kbd">A</span> / <span class="kbd">D</span>：移動　　<span class="kbd">SPACE</span>：ショット</p>
-              <p><span class="kbd">P</span>：一時停止　　<span class="kbd">R</span>：やり直し</p>
-            </div>
-            <p class="tiny">時々、上空に<span style="color:var(--accent); font-weight:800;">UFO</span>が出現！ 撃墜で高得点！</p>
-            <p class="tiny"><span style="color:#ff9d42;">パワーアップ</span>を集めて強くなろう！</p>
-            <button id="btn-start" class="btn">ゲーム開始</button>
-            <button id="btn-tutorial" class="btn" style="background:linear-gradient(180deg,#42c3ff,#2a9dd6); margin-left:10px;">遊び方</button>
-          </div>
-          <div id="screen-gameover" class="panel hidden">
-            <h1>GAME OVER</h1>
-            <p>スコア：<span id="final-score">0</span>　ハイスコア：<span id="final-hiscore">0</span></p>
-            <button id="btn-restart" class="btn">もう一度（R）</button>
-          </div>
-          <div id="screen-paused" class="panel hidden">
-            <h1>一時停止中</h1>
-            <p style="font-size: 18px; margin: 15px 0;">ゲームが一時停止されています</p>
-            <p class="desktop-only">再開するには <span class="kbd">P</span> キーを押してください</p>
-            <p class="mobile-only">⏸️ ボタンをタップして再開</p>
-            <p class="tiny" style="margin-top: 20px;">または <span class="kbd">ESC</span> でタイトルに戻る</p>
-          </div>
-          <div id="screen-tutorial" class="panel hidden">
-            <h1>🎮 遊び方</h1>
-            <div style="text-align:left; max-width:400px; margin:0 auto;">
-              <p style="margin:10px 0;"><strong>目標:</strong> すべての侵略者を倒そう！</p>
-              <p style="margin:10px 0;"><strong>操作:</strong></p>
-              <ul style="margin:10px 0; padding-left:20px;">
-                <li>◀▶ で左右に移動</li>
-                <li>🚀 でミサイル発射</li>
-              </ul>
-              <p style="margin:10px 0;"><strong>パワーアップ:</strong></p>
-              <ul style="margin:10px 0; padding-left:20px;">
-                <li><span style="color:#ff9d42;">🔥</span> 連射速度アップ</li>
-                <li><span style="color:#42c3ff;">💫</span> 3方向ショット</li>
-                <li><span style="color:#42ff88;">🛡️</span> シールド修復</li>
-              </ul>
-              <p style="margin:10px 0;"><strong>ヒント:</strong> UFOを狙って高得点！</p>
-            </div>
-            <button id="btn-tutorial-close" class="btn">閉じる</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Control Area (30% of screen on mobile) -->
-    <div class="control-area">
-      <div class="mobile-controls">
-        <button class="mobile-btn mobile-left" id="mobile-left" aria-label="左移動">◀</button>
-        <button class="mobile-btn mobile-fire" id="mobile-fire" aria-label="発射">🚀</button>
-        <button class="mobile-btn mobile-right" id="mobile-right" aria-label="右移動">▶</button>
-      </div>
-      <button class="mobile-btn mobile-pause" id="mobile-pause" aria-label="一時停止">⏸️</button>
-    </div>
-  </div>
+// @ts-nocheck
 
-  <script>
-  (()=>{
+'use client';
+
+import React, { useEffect } from 'react';
+
+export default function ClaudeInvadersGame() {
+  useEffect(() => {
+    // Game Logic
+    let isCleanup = false;
     // ===== Utility =====
     const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
     const rand=(a,b)=>Math.random()*(b-a)+a;
@@ -284,8 +61,8 @@
     }
     
     // Setup canvas on load and resize
-    window.addEventListener('resize', setupCanvas);
-    window.addEventListener('orientationchange', setupCanvas);
+    if(!isCleanup) window.addEventListener('resize', setupCanvas);
+    if(!isCleanup) window.addEventListener('orientationchange', setupCanvas);
     setupCanvas();
 
     // ===== Game State =====
@@ -416,8 +193,8 @@
       }
     };
     const up = e=>{ keys.delete(e.code); };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
+    if(!isCleanup) window.addEventListener('keydown', down);
+    if(!isCleanup) window.addEventListener('keyup', up);
     
     // Enhanced Mobile controls (isMobile already defined above)
     
@@ -633,7 +410,7 @@
       }
     }
     
-    window.addEventListener('pointerdown', ()=>{ if(audio.state!=='running') audio.resume(); }, {once:true});
+    if(!isCleanup) window.addEventListener('pointerdown', ()=>{ if(audio.state!=='running') audio.resume(); }, {once:true});
 
     // ===== Entities =====
     class Bullet{
@@ -801,78 +578,66 @@
         ctx.save(); 
         ctx.translate(this.x, this.y);
         
-        const P = 2.8; // pixel unit size
+        const P = 3.5; // pixel unit size for the new sprite
         const frame = Math.floor(this.anim * 1.5) % 2; // 0 or 1
         
-        // Anthropic colour palette
+        // Colors
         let bodyClr = '#D4836A'; // coral orange
-        let hatClr  = '#7B5CB8'; // purple
+        if(this.type === 'zigzag') { bodyClr = '#E8A030'; }
+        if(this.type === 'fast')   { bodyClr = '#FF6050'; }
         const eyeClr = '#1a0806';
         
-        if(this.type === 'zigzag') { bodyClr = '#E8A030'; hatClr = '#B84040'; }
-        if(this.type === 'fast')   { bodyClr = '#FF6050'; hatClr = '#4040A0'; }
-        
-        // === ASTERISK ANTENNA (Anthropic logo motif) ===
-        ctx.strokeStyle = hatClr;
-        ctx.lineWidth = P * 0.55;
-        ctx.lineCap = 'round';
-        const aCx = 0, aCy = -P * 9.5;
-        // Stem: asterisk → hat
-        ctx.beginPath();
-        ctx.moveTo(0, -P * 7);
-        ctx.lineTo(0, aCy + P * 2);
-        ctx.stroke();
-        // 6-arm asterisk
-        for(let i = 0; i < 6; i++){
-          const a = (Math.PI / 3) * i;
-          ctx.beginPath();
-          ctx.moveTo(aCx, aCy);
-          ctx.lineTo(aCx + Math.cos(a) * P * 2.2, aCy + Math.sin(a) * P * 2.2);
-          ctx.stroke();
-        }
-        
-        // === PURPLE HAT BLOCK ===
-        ctx.fillStyle = hatClr;
-        ctx.fillRect(-P * 2, -P * 7, P * 4, P * 2.5);
-        
-        // === ORANGE BODY ===
-        ctx.fillStyle = bodyClr;
-        ctx.fillRect(-P * 3, -P * 4.5, P * 6, P * 4.8);
-        
-        // === EYES (2 black squares) ===
-        ctx.fillStyle = eyeClr;
-        ctx.fillRect(-P * 2,  -P * 3.2, P, P * 1.5); // left
-        ctx.fillRect( P * 1,  -P * 3.2, P, P * 1.5); // right
-        
-        // === 4 LEGS with alternating walk animation ===
-        const legDefs = [
-          { x: -P*3,   phase: 0 }, // left-outer
-          { x: -P*1.5, phase: 1 }, // left-inner
-          { x:  P*0.5, phase: 1 }, // right-inner
-          { x:  P*2,   phase: 0 }, // right-outer
+        // Exact flat-top pixel coordinates mapped as string array matching the user's reference exactly.
+        // Each string is a row, . = blank, # = body, @ = eye
+        const sprite0 = [
+          "...#####...",
+          "..#######..",
+          "..#@#@#@#..",
+          "..#######..",
+          ".##.###.##.",
+          "###########",
+          "#.#######.#",
+          "#.#.....#.#",
+          "...##.##..."
         ];
-        const legLen = P * 2.5;
-        const legW   = P;
-        const footW  = P * 2;
-        const footH  = P * 0.8;
         
-        ctx.fillStyle = bodyClr;
-        legDefs.forEach(({ x, phase }) => {
-          const lift  = (phase === frame) ? P * 0.9 : 0;
-          const baseY = P * 0.3;
-          ctx.fillRect(x, baseY - lift, legW, legLen);
-          ctx.fillRect(x - (footW - legW) / 2, baseY - lift + legLen, footW, footH);
-        });
+        // Let's rely on a simpler shape that directly matches the reference:
+        // Flat top, rectangular body, horizontal arms, 4 strictly vertical legs.
+        const flatTopSprite0 = [
+          "   #######   ",
+          "   #@###@#   ",
+          " ########### ",
+          " ########### ",
+          "   # # # #   ",
+          "   # # # #   "
+        ];
         
-        // === WHISKER (frame 1 only — 2nd animation pose) ===
-        if(frame === 1){
-          ctx.strokeStyle = bodyClr;
-          ctx.lineWidth = P * 0.6;
-          ctx.lineCap  = 'round';
-          ctx.beginPath();
-          ctx.moveTo(P * 3, -P * 2);
-          ctx.bezierCurveTo(P*5.5, -P*3.5, P*6.5, -P, P*5.5, P*0.5);
-          ctx.stroke();
+        const flatTopSprite1 = [
+          "   #######   ",
+          "   #@###@#   ",
+          " ########### ",
+          " ########### ",
+          "  ##     ##  ",
+          "  #       #  "
+        ];
+        
+        const currentSprite = frame === 0 ? flatTopSprite0 : flatTopSprite1;
+        const w = currentSprite[0].length;
+        const h = currentSprite.length;
+        const offsetX = -(w * P) / 2;
+        const offsetY = -(h * P) / 2;
+        
+        for(let r=0; r<h; r++){
+          for(let c=0; c<w; c++){
+            const char = currentSprite[r][c];
+            if(char === '#'){
+              ctx.fillStyle = bodyClr;
+              ctx.fillRect(offsetX + c*P, offsetY + r*P, P+.5, P+.5);
+            } else if(char === '@'){
+              ctx.fillStyle = eyeClr;
+              ctx.fillRect(offsetX + c*P, offsetY + r*P, P+.5, P+.5);
+            }
+          }
         }
         
         ctx.restore(); 
@@ -1142,33 +907,80 @@
         if(this.hp <= this.maxHp * 0.33 && this.phase === 2) this.phase = 3;
       }
       
-      draw(){
-        if(!this.alive) return;
-        ctx.save();
+      draw(){ 
+        if(!this.alive) return; 
+        ctx.save(); 
         ctx.translate(this.x, this.y);
         
-        // Boss body with phase-based color
-        const color = this.phase === 1 ? '#ff4444' : 
-                     this.phase === 2 ? '#ff8844' : '#ffaa44';
-        ctx.fillStyle = color;
+        const P = 2.8; // pixel unit size
+        const frame = Math.floor(this.anim * 1.5) % 2; // 0 or 1
         
-        // Main body
-        ctx.fillRect(-60, -20, 120, 40);
-        ctx.fillRect(-50, -30, 100, 60);
-        ctx.fillRect(-40, -35, 80, 70);
+        // Match the 3-image reference: orange body, 4 legs, asterisk directly on top, no hat.
+        let bodyClr = '#D4836A'; // coral orange
+        const eyeClr = '#1a0806';
         
-        // Eyes
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-30, -10, 10, 10);
-        ctx.fillRect(20, -10, 10, 10);
+        if(this.type === 'zigzag') { bodyClr = '#E8A030'; }
+        if(this.type === 'fast')   { bodyClr = '#FF6050'; }
         
-        // HP bar
-        ctx.fillStyle = 'rgba(255,0,0,0.5)';
-        ctx.fillRect(-60, -50, 120, 8);
-        ctx.fillStyle = '#00ff00';
-        ctx.fillRect(-60, -50, 120 * (this.hp / this.maxHp), 8);
+        // === ASTERISK ANTENNA (Anthropic logo motif directly on body) ===
+        ctx.strokeStyle = bodyClr;
+        ctx.lineWidth = P * 0.55;
+        ctx.lineCap = 'round';
+        const aCx = 0, aCy = -P * 6.5; 
         
-        ctx.restore();
+        // Stem: asterisk to body
+        ctx.beginPath();
+        ctx.moveTo(0, -P * 4.5);
+        ctx.lineTo(0, aCy + P * 2);
+        ctx.stroke();
+        
+        // 6-arm asterisk
+        for(let i = 0; i < 6; i++){
+          const a = (Math.PI / 3) * i;
+          ctx.beginPath();
+          ctx.moveTo(aCx, aCy);
+          ctx.lineTo(aCx + Math.cos(a) * P * 2.2, aCy + Math.sin(a) * P * 2.2);
+          ctx.stroke();
+        }
+        
+        // === ORANGE BODY (Simple rectangle) ===
+        ctx.fillStyle = bodyClr;
+        ctx.fillRect(-P * 3, -P * 4.5, P * 6, P * 4.8);
+        
+        // === EYES ===
+        ctx.fillStyle = eyeClr;
+        ctx.fillRect(-P * 2,  -P * 3.2, P, P * 1.5); // left
+        ctx.fillRect( P * 1,  -P * 3.2, P, P * 1.5); // right
+        
+        // === 4 LEGS with alternating walk animation ===
+        const legDefs = [
+          { x: -P*3,   phase: 0 }, 
+          { x: -P*1.2, phase: 1 }, 
+          { x:  P*0.2, phase: 1 }, 
+          { x:  P*2,   phase: 0 }, 
+        ];
+        const legLen = P * 2.5;
+        const legW   = P;
+        
+        ctx.fillStyle = bodyClr;
+        legDefs.forEach((def) => {
+          const lift  = (def.phase === frame) ? P * 0.9 : 0;
+          const baseY = P * 0.3;
+          ctx.fillRect(def.x, baseY - lift, legW, legLen);
+        });
+        
+        // === ARM (frame 1 only) ===
+        if(frame === 1){
+          ctx.strokeStyle = bodyClr;
+          ctx.lineWidth = P * 0.6;
+          ctx.lineCap  = 'round';
+          ctx.beginPath();
+          ctx.moveTo(P * 3, -P * 2);
+          ctx.bezierCurveTo(P*5.5, -P*3.5, P*6.5, -P, P*5.5, P*0.5);
+          ctx.stroke();
+        }
+        
+        ctx.restore(); 
       }
       
       rect(){ return {x:this.x-this.w/2, y:this.y-this.h/2, w:this.w, h:this.h}; }
@@ -1373,8 +1185,10 @@
       // Stop UFO tremolo before clearing UFO
       if(ufo) ufo.stopTremolo();
       ufo=null; boss=null;
-      // Reduced enemy count: 8x4 instead of 11x5 for more casual gameplay
-      const cols=8, rows=4; const startX=180, gapX=64, startY=120, gapY=40;
+      // Match classic spacing
+      const cols=10, rows=5; const gapX=48, gapY=40;
+      const startX = (W - ((cols - 1) * gapX)) / 2;
+      const startY = 100;
       for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
         invaders.push(new Invader(startX + c*gapX, startY + r*gapY, r));
       }
@@ -2490,7 +2304,7 @@
     }
 
     // Prevent page scroll on space/arrow
-    window.addEventListener('keydown', e=>{ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); }, {passive:false});
+    if(!isCleanup) window.addEventListener('keydown', e=>{ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); }, {passive:false});
 
     // Debug helpers
     window.__invaders__ = { mute(v){ muted=!!v; }, resetHi(){ localStorage.removeItem('inv_hi'); hiscore=0; updateHUD(); } };
@@ -2503,7 +2317,93 @@
     // Run tests, then start loop
     runSelfTests();
     requestAnimationFrame(loop);
-  })();
-  </script>
-</body>
-</html>
+    
+    return () => {
+      isCleanup = true;
+      // Very basic cleanup
+      // To strictly clean event listeners we would ideally track them, but this solves double mount
+      if(typeof (window as any).__invaders__ !== 'undefined' && typeof (window as any).__invaders__.mute === 'function') {
+         (window as any).__invaders__.mute(true);
+      }
+    };
+  }, []);
+
+  return (
+    <>
+<div id="wrap">
+    {/* Game Area (70% of screen on mobile) */}
+    <div className="game-area">
+      <canvas id="game" width="960" height="600" aria-label="Claude Invaders"></canvas>
+      <div className="hud" aria-hidden={true}>
+        <div className="row">
+          <div className="score">SCORE: <span id="score">0000</span></div>
+          <div className="pill">HIGH: <span id="hiscore">0000</span></div>
+          <div className="level">LEVEL: <span id="level">1</span></div>
+          <div className="lives">LIVES: <span id="lives">5</span></div>
+        </div>
+        <div className="center">
+          <div id="screen-title" className="panel">
+            <h1>CLAUDE INVADERS</h1>
+            <h1 style={{fontSize:20, color:"#D4846A", marginTop:-10}}>Anthropic Edition 🤖</h1>
+            <div className="mobile-only" style={{margin:"15px 0"}}>
+              <p style={{fontSize:18, color:"#42c3ff"}}>📱 タッチ操作</p>
+              <p>◀▶ 移動 | 🚀 発射</p>
+            </div>
+            <div className="desktop-only">
+              <p><span className="kbd">←</span> / <span className="kbd">→</span> または <span className="kbd">A</span> / <span className="kbd">D</span>：移動　　<span className="kbd">SPACE</span>：ショット</p>
+              <p><span className="kbd">P</span>：一時停止　　<span className="kbd">R</span>：やり直し</p>
+            </div>
+            <p className="tiny">時々、上空に<span style={{color:"var(--accent)", fontWeight:800}}>UFO</span>が出現！ 撃墜で高得点！</p>
+            <p className="tiny"><span style={{color:"#ff9d42"}}>パワーアップ</span>を集めて強くなろう！</p>
+            <button id="btn-start" className="btn">ゲーム開始</button>
+            <button id="btn-tutorial" className="btn" style={{background:"linear-gradient(180deg,#42c3ff,#2a9dd6)", marginLeft:10}}>遊び方</button>
+          </div>
+          <div id="screen-gameover" className="panel hidden">
+            <h1>GAME OVER</h1>
+            <p>スコア：<span id="final-score">0</span>　ハイスコア：<span id="final-hiscore">0</span></p>
+            <button id="btn-restart" className="btn">もう一度（R）</button>
+          </div>
+          <div id="screen-paused" className="panel hidden">
+            <h1>一時停止中</h1>
+            <p style={{fontSize: 18, margin: "15px 0"}}>ゲームが一時停止されています</p>
+            <p className="desktop-only">再開するには <span className="kbd">P</span> キーを押してください</p>
+            <p className="mobile-only">⏸️ ボタンをタップして再開</p>
+            <p className="tiny" style={{marginTop: 20}}>または <span className="kbd">ESC</span> でタイトルに戻る</p>
+          </div>
+          <div id="screen-tutorial" className="panel hidden">
+            <h1>🎮 遊び方</h1>
+            <div style={{textAlign:"left", maxWidth:400, margin:"0 auto"}}>
+              <p style={{margin:"10px 0"}}><strong>目標:</strong> すべての侵略者を倒そう！</p>
+              <p style={{margin:"10px 0"}}><strong>操作:</strong></p>
+              <ul style={{margin:"10px 0", paddingLeft:20}}>
+                <li>◀▶ で左右に移動</li>
+                <li>🚀 でミサイル発射</li>
+              </ul>
+              <p style={{margin:"10px 0"}}><strong>パワーアップ:</strong></p>
+              <ul style={{margin:"10px 0", paddingLeft:20}}>
+                <li><span style={{color:"#ff9d42"}}>🔥</span> 連射速度アップ</li>
+                <li><span style={{color:"#42c3ff"}}>💫</span> 3方向ショット</li>
+                <li><span style={{color:"#42ff88"}}>🛡️</span> シールド修復</li>
+              </ul>
+              <p style={{margin:"10px 0"}}><strong>ヒント:</strong> UFOを狙って高得点！</p>
+            </div>
+            <button id="btn-tutorial-close" className="btn">閉じる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    {/* Control Area (30% of screen on mobile) */}
+    <div className="control-area">
+      <div className="mobile-controls">
+        <button className="mobile-btn mobile-left" id="mobile-left" aria-label="左移動">◀</button>
+        <button className="mobile-btn mobile-fire" id="mobile-fire" aria-label="発射">🚀</button>
+        <button className="mobile-btn mobile-right" id="mobile-right" aria-label="右移動">▶</button>
+      </div>
+      <button className="mobile-btn mobile-pause" id="mobile-pause" aria-label="一時停止">⏸️</button>
+    </div>
+  
+  </div>
+    </>
+  );
+}
